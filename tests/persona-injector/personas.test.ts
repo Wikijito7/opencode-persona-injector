@@ -8,6 +8,8 @@ import {
   resolvePersonaPrompt,
 } from "@persona-injector/personas"
 
+const repoRoot = join(import.meta.dir, "..", "..")
+
 const createdDirs: string[] = []
 
 /** Creates a fresh temp directory to host persona fixtures. */
@@ -266,5 +268,23 @@ describe("resolvePersonaColor", () => {
 
     const personas = await loadPersonas(dir)
     expect(resolvePersonaColor(personas[0])).toBe("#22c55e")
+  })
+})
+
+describe("shipped personas — jungle-mode terminology", () => {
+  it("contains no 'Junior' references in any agent prompt", async () => {
+    const personas = await loadPersonas(join(repoRoot, "personas"))
+    const jungle = personas.find((p) => p.id === "jungle-mode")
+    expect(jungle).toBeDefined()
+    if (!jungle) throw new Error("jungle-mode persona not found")
+
+    const entries = Object.entries(jungle.agents)
+    expect(entries.length).toBeGreaterThan(0)
+    for (const [agentId, config] of entries) {
+      expect(
+        config.prompt.toLowerCase(),
+        `jungle-mode agent "${agentId}" prompt must not reference "junior"`,
+      ).not.toContain("junior")
+    }
   })
 })
